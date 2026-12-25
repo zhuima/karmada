@@ -89,11 +89,14 @@ spec:
             })
           end
 
-          -- Check for references in containers
-          if desiredObj.spec.containers then
-            for i = 1, #desiredObj.spec.containers do
-              local container = desiredObj.spec.containers[i]
-              
+          local function addContainerDependencies(containers)
+            if not containers then
+              return
+            end
+
+            for i = 1, #containers do
+              local container = containers[i]
+
               -- Check environment variables
               if container.env then
                 for j = 1, #container.env do
@@ -108,7 +111,7 @@ spec:
                   end
                 end
               end
-              
+
               -- Check envFrom
               if container.envFrom then
                 for j = 1, #container.envFrom do
@@ -123,6 +126,10 @@ spec:
               end
             end
           end
+
+          -- Check for references in containers and initContainers
+          addContainerDependencies(desiredObj.spec.containers)
+          addContainerDependencies(desiredObj.spec.initContainers)
 
           -- Check for volume references
           if desiredObj.spec.volumes then

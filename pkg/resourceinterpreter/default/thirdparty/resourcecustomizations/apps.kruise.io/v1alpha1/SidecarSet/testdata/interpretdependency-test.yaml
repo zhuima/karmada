@@ -99,3 +99,51 @@ desiredObj:
 operation: InterpretDependency
 output:
   dependencies: []
+---
+name: "SidecarSet with initContainers dependency"
+description: "InterpretDependency should return dependencies from initContainers"
+desiredObj:
+  apiVersion: apps.kruise.io/v1alpha1
+  kind: SidecarSet
+  metadata:
+    name: sample-sidecarset
+    namespace: test-sidecarset
+  spec:
+    initContainers:
+      - name: init-sidecar
+        image: busybox:latest
+        env:
+          - name: INIT_CONFIG_DATA
+            valueFrom:
+              configMapKeyRef:
+                name: init-env-config
+                key: config
+          - name: INIT_SECRET_DATA
+            valueFrom:
+              secretKeyRef:
+                name: init-env-secret
+                key: secret
+        envFrom:
+          - configMapRef:
+              name: init-envfrom-config
+          - secretRef:
+              name: init-envfrom-secret
+operation: InterpretDependency
+output:
+  dependencies:
+    - apiVersion: v1
+      kind: ConfigMap
+      name: init-env-config
+      namespace: test-sidecarset
+    - apiVersion: v1
+      kind: Secret
+      name: init-env-secret
+      namespace: test-sidecarset
+    - apiVersion: v1
+      kind: ConfigMap
+      name: init-envfrom-config
+      namespace: test-sidecarset
+    - apiVersion: v1
+      kind: Secret
+      name: init-envfrom-secret
+      namespace: test-sidecarset
